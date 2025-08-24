@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anime Journey</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0c0c0c 0%, #1a1a2e 50%, #16213e 100%);
+            color: #e2e2e2;
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 30px 0;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .logo {
+            font-size: 2.5rem;
+            font-weight: bold;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4, #45b7d1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #aaa;
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+        }
+
+        /* Controls */
+        .controls {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .control-group {
+            margin-bottom: 20px;
+        }
+
+        .control-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #ccc;
+        }
+
+        .genre-container {
+            position: relative;
+            margin-bottom: 15px;
+        }
+
+        .search-input, .genre-select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .search-input:focus, .genre-select:focus {
+            outline: none;
+            border-color: #4ecdc4;
+            box-shadow: 0 0 0 3px rgba(78, 205, 196, 0.2);
+        }
+
+        .search-input::placeholder {
+            color: #aaa;
+        }
+
+        .genre-select option {
+            background: #1a1a2e;
+            color: #fff;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            color: white;
+            box-shadow: 0 4px 15px rgba(255, 107, 107, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(255, 107, 107, 0.4);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: #ccc;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.2);
+            color: #fff;
+            transform: translateY(-1px);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        /* Loading Spinner */
+        .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Journey Results */
+        .journey-container {
+            margin-top: 30px;
+        }
+
+        .journey-title {
+            text-align: center;
+            font-size: 1.8rem;
+            margin-bottom: 30px;
+            color: #4ecdc4;
+        }
+
+        .journey-path {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            position: relative;
+        }
+
+        .journey-step {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .journey-step:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 45px rgba(0, 0, 0, 0.4);
+        }
+
+        .step-label {
+            position: absolute;
+            top: -10px;
+            left: 20px;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .anime-card {
+            display: flex;
+            gap: 20px;
+        }
+
+        .anime-poster {
+            width: 120px;
+            height: 170px;
+            border-radius: 10px;
+            object-fit: cover;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+            flex-shrink: 0;
+        }
+
+        .anime-info {
+            flex: 1;
+        }
+
+        .anime-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #fff;
+        }
+
+        .anime-meta {
+            color: #aaa;
+            margin-bottom: 10px;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .anime-meta span {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 2px 8px;
+            border-radius: 5px;
+            font-size: 0.9rem;
+        }
+
+        .anime-synopsis {
+            color: #ccc;
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+
+        .anime-rating {
+            color: #ffd700;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .mal-link {
+            color: #4ecdc4;
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.3s ease;
+        }
+
+        .mal-link:hover {
+            color: #45b7d1;
+            text-decoration: underline;
+        }
+
+        /* States */
+        .empty-state, .error-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #aaa;
+        }
+
+        .empty-state-icon, .error-state-icon {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        .error-state {
+            background: rgba(255, 107, 107, 0.1);
+            border: 2px solid rgba(255, 107, 107, 0.3);
+            border-radius: 15px;
+            color: #ffaaaa;
+        }
+
+        /* Footer */
+        .footer {
+            margin-top: 60px;
+            padding: 30px;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 15px;
+            color: #888;
+            line-height: 1.8;
+        }
+
+        .footer h3 {
+            color: #ccc;
+            margin-bottom: 15px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .anime-card {
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+            }
+
+            .anime-poster {
+                width: 100px;
+                height: 140px;
+            }
+
+            .action-buttons {
+                justify-content: center;
+            }
+
+            .logo {
+                font-size: 2rem;
+            }
+        }
+
+        /* Accessibility */
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        /* Toast notification */
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #4ecdc4;
+            color: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            z-index: 1000;
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+        }
+
+        .toast.show {
+            transform: translateX(0);
+        }
+
+        .toast.error {
+            background: #ff6b6b;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1 class="logo">🌟 Anime Journey</h1>
+            <p class="subtitle">აღმოაჩინე შენი სრულყოფილი ანიმე მარშრუტი</p>
+        </header>
+
+        <div class="controls">
+            <div class="control-group">
+                <label for="genre-search">მოძებნე ჟანრი:</label>
+                <div class="genre-container">
+                    <input 
+                        type="text" 
+                        id="genre-search" 
+                        class="search-input" 
+                        placeholder="დაიწყე ტაიპინგი ჟანრის მოსაძებნად..."
+                        aria-describedby="genre-search-help"
+                    >
+                    <div id="genre-search-help" class="sr-only">ჩაწერე ჟანრის სახელი მისი მოძებნისთვის</div>
+                </div>
+            </div>
+
+            <div class="control-group">
+                <label for="genre-select">ან აირჩიე ჟანრი:</label>
+                <select id="genre-select" class="genre-select" aria-describedby="genre-select-help">
+                    <option value="">იტვირთება...</option>
+                </select>
+                <div id="genre-select-help" class="sr-only">აირჩიე ჟანრი დროპდაუნ მენიუდან</div>
+            </div>
+
+            <div class="action-buttons">
+                <button id="generate-btn" class="btn btn-primary" disabled>
+                    <span class="btn-text">შექმენი მარშრუტი</span>
+                    <span id="generate-spinner" class="spinner" style="display: none;"></span>
+                </button>
+                <button id="refresh-btn" class="btn btn-secondary">🔄 განახლება</button>
+                <button id="share-btn" class="btn btn-secondary">📋 კოპირება</button>
+            </div>
+        </div>
+
+        <div id="journey-results" class="journey-container" style="display: none;">
+            <h2 class="journey-title">შენი ანიმე მარშრუტი</h2>
+            <div id="journey-path" class="journey-path" role="list" aria-label="ანიმე რეკომენდაციების მარშრუტი">
+                <!-- Journey steps will be populated here -->
+            </div>
+        </div>
+
+        <div id="empty-state" class="empty-state">
+            <div class="empty-state-icon">🎯</div>
+            <h3>აირჩიე ჟანრი და შექმენი შენი უნიკალური ანიმე მარშრუტი!</h3>
+        </div>
+
+        <div id="error-state" class="error-state" style="display: none;" role="alert">
+            <div class="error-state-icon">⚠️</div>
+            <h3>ოპს! რაღაც შეცდომა მოხდა</h3>
+            <p id="error-message">გთხოვთ სცადოთ მოგვიანებით</p>
+        </div>
+
+        <footer class="footer">
+            <h3>როგორ მუშაობს რეკომენდაცია?</h3>
+            <p>
+                ჩვენი ალგორითმი იყენებს MyAnimeList-ის მონაცემებს და აანალიზებს ანიმეების პოპულარობას, 
+                რეიტინგს, ჟანრებს, სტუდიებს და გამოშვების წლებს. მარშრუტი იწყება ყველაზე პოპულარული 
+                ანიმით თქვენს არჩეულ ჟანრში, ხოლო შემდგომი რეკომენდაციები ეფუძნება სიმსგავსეებს 
+                და თემატურ კავშირებს.
+            </p>
+        </footer>
+    </div>
+
+    <script>
+        // IIFE to encapsulate the app
+        (function() {
+            'use strict';
+
+            // Configuration
+            const CONFIG = {
+                API_BASE: 'https://api.jikan.moe/v4',
+                CACHE_DURATION: 10 * 60 * 1000, // 10 minutes
+                DEBOUNCE_DELAY: 400,
+                RETRY_ATTEMPTS: 2,
+                RETRY_DELAY: 1000,
+                MIN_JOURNEY_LENGTH: 100
+            };
+
+            // Fallback genres data in case API fails
+            const FALLBACK_GENRES = [
+                { mal_id: 1, name: "Action" },
+                { mal_id: 2, name: "Adventure" },
+                { mal_id: 4, name: "Comedy" },
+                { mal_id: 8, name: "Drama" },
+                { mal_id: 10, name: "Fantasy" },
+                { mal_id: 14, name: "Horror" },
+                { mal_id: 7, name: "Mystery" },
+                { mal_id: 22, name: "Romance" },
+                { mal_id: 24, name: "Sci-Fi" },
+                { mal_id: 36, name: "Slice of Life" },
+                { mal_id: 30, name: "Sports" },
+                { mal_id: 37, name: "Supernatural" },
+                { mal_id: 41, name: "Thriller" },
+                { mal_id: 9, name: "Ecchi" },
+                { mal_id: 49, name: "Isekai" },
+                { mal_id: 50, name: "Adult Cast" },
+                { mal_id: 51, name: "Anthropomorphic" },
+                { mal_id: 52, name: "CGDCT" },
+                { mal_id: 53, name: "Childcare" },
+                { mal_id: 54, name: "Combat Sports" },
+                { mal_id: 55, name: "Delinquents" },
+                { mal_id: 56, name: "Educational" },
+                { mal_id: 57, name: "Gag Humor" },
+                { mal_id: 58, name: "Gore" },
+                { mal_id: 35, name: "Harem" },
+                { mal_id: 59, name: "High Stakes Game" },
+                { mal_id: 13, name: "Historical" },
+                { mal_id: 60, name: "Idols (Female)" },
+                { mal_id: 61, name: "Idols (Male)" },
+                { mal_id: 62, name: "Iyashikei" },
+                { mal_id: 63, name: "Love Polygon" },
+                { mal_id: 64, name: "Magical Sex Shift" },
+                { mal_id: 65, name: "Mahou Shoujo" },
+                { mal_id: 38, name: "Military" },
+                { mal_id: 19, name: "Music" },
+                { mal_id: 6, name: "Mythology" },
+                { mal_id: 66, name: "Organized Crime" },
+                { mal_id: 67, name: "Otaku Culture" },
+                { mal_id: 68, name: "Racing" },
+                { mal_id: 69, name: "Reincarnation" },
+                { mal_id: 70, name: "Reverse Harem" },
+                { mal_id: 71, name: "Romantic Subtext" },
+                { mal_id: 21, name: "Samurai" },
+                { mal_id: 23, name: "School" },
+                { mal_id: 72, name: "Showbiz" },
+                { mal_id: 73, name: "Space" },
+                { mal_id: 74, name: "Strategy Game" },
+                { mal_id: 75, name: "Super Power" },
+                { mal_id: 76, name: "Survival" },
+                { mal_id: 77, name: "Team Sports" },
+                { mal_id: 78, name: "Time Travel" },
+                { mal_id: 79, name: "Video Game" },
+                { mal_id: 80, name: "Visual Arts" },
+                { mal_id: 48, name: "Workplace" }
+            ];
+
+            // State
+            let genres = [];
+            let filteredGenres = [];
+            let currentJourney = [];
+            let isLoading = false;
+
+            // DOM elements
+            const elements = {
+                genreSearch: document.getElementById('genre-search'),
+                genreSelect: document.getElementById('genre-select'),
+                generateBtn: document.getElementById('generate-btn'),
+                refreshBtn: document.getElementById('refresh-btn'),
+                shareBtn: document.getElementById('share-btn'),
+                generateSpinner: document.getElementById('generate-spinner'),
+                journeyResults: document.getElementById('journey-results'),
+                journeyPath: document.getElementById('journey-path'),
+                emptyState: document.getElementById('empty-state'),
+                errorState: document.getElementById('error-state'),
+                errorMessage: document.getElementById('error-message')
+            };
+
+            // Utility Functions
+            const debounce = (func, wait) => {
+                let timeout;
+                return function executedFunction(...args) {
+                    const later = () => {
+                        clearTimeout(timeout);
+                        func(...args);
+                    };
+                    clearTimeout(timeout);
+                    timeout = setTimeout(later, wait);
+                };
+            };
+
+            const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+
+            const fetchWithRetry = async (url, attempts = CONFIG.RETRY_ATTEMPTS) => {
+                try {
+                    console.log(`Fetching: ${url}`);
+                    const response = await fetch(url, {
+                        method: 'GET',
+                        headers: {
+                            'Accept': 'application/json',
+                        }
+                    });
+                    
+                    if (!response.ok) {
+                        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                    }
+                    return await response.json();
+                } catch (error) {
+                    console.warn(`Fetch attempt failed: ${error.message}`);
+                    if (attempts > 0) {
+                        console.log(`Retrying in ${CONFIG.RETRY_DELAY}ms... (${attempts} attempts left)`);
+                        await sleep(CONFIG.RETRY_DELAY * (CONFIG.RETRY_ATTEMPTS - attempts + 1));
+                        return fetchWithRetry(url, attempts - 1);
+                    }
+                    throw error;
+                }
+            };
+
+            const getCacheKey = (genre) => `journey_cache_${genre}`;
+
+            const getCachedData = (key) => {
+                try {
+                    const cached = JSON.parse(localStorage.getItem(key) || '{}');
+                    if (cached.timestamp && Date.now() - cached.timestamp < CONFIG.CACHE_DURATION) {
+                        return cached.data;
+                    }
+                } catch (e) {
+                    console.warn('Cache read error:', e);
+                }
+                return null;
+            };
+
+            const setCachedData = (key, data) => {
+                try {
+                    localStorage.setItem(key, JSON.stringify({
+                        data,
+                        timestamp: Date.now()
+                    }));
+                } catch (e) {
+                    console.warn('Cache write error:', e);
+                }
+            };
+
+            const showToast = (message, isError = false) => {
+                const toast = document.createElement('div');
+                toast.className = `toast ${isError ? 'error' : ''}`;
+                toast.textContent = message;
+                document.body.appendChild(toast);
+                
+                setTimeout(() => toast.classList.add('show'), 100);
+                setTimeout(() => {
+                    toast.classList.remove('show');
+                    setTimeout(() => document.body.removeChild(toast), 300);
+                }, 3000);
+            };
+
+            const showError = (message) => {
+                elements.errorMessage.textContent = message;
+                elements.errorState.style.display = 'block';
+                elements.emptyState.style.display = 'none';
+                elements.journeyResults.style.display = 'none';
+            };
+
+            const hideError = () => {
+                elements.errorState.style.display = 'none';
+            };
+
+            const setLoading = (loading) => {
+                isLoading = loading;
+                elements.generateBtn.disabled = loading || !getSelectedGenre();
+                elements.generateSpinner.style.display = loading ? 'inline-block' : 'none';
+                elements.generateBtn.querySelector('.btn-text').textContent = 
+                    loading ? 'იტვირთება...' : 'შექმენი მარშრუტი';
+            };
+
+            // API Functions
+            const loadGenres = async () => {
+                try {
+                    const cacheKey = 'anime_genres';
+                    const cached = getCachedData(cacheKey);
+                    
+                    if (cached) {
+                        console.log('Using cached genres');
+                        genres = cached;
+                        updateGenreSelect();
+                        filteredGenres = [...genres];
+                        return;
+                    }
+
+                    console.log('Fetching genres from API...');
+                    const response = await fetchWithRetry(`${CONFIG.API_BASE}/genres/anime`);
+                    genres = response.data || [];
+                    setCachedData(cacheKey, genres);
+                    console.log(`Loaded ${genres.length} genres from API`);
+                    
+                } catch (error) {
+                    console.error('API failed, using fallback genres:', error);
+                    genres = FALLBACK_GENRES;
+                    showToast('API-დან ჟანრების ჩატვირთვა ვერ მოხერხდა, ვიყენებთ ძირითად სიას', true);
+                } finally {
+                    updateGenreSelect();
+                    filteredGenres = [...genres];
+                }
+            };
+
+            const fetchAnimeByGenre = async (genreId, page = 1) => {
+                // Try multiple API endpoint strategies
+                const strategies = [
+                    `${CONFIG.API_BASE}/anime?genres=${genreId}&order_by=popularity&sort=asc&page=${page}&limit=500`,
+                    `${CONFIG.API_BASE}/anime?genres=${genreId}&order_by=score&sort=desc&page=${page}&limit=500`,
+                    `${CONFIG.API_BASE}/anime?genres=${genreId}&page=${page}&limit=500`
+                ];
+
+                for (let i = 0; i < strategies.length; i++) {
+                    try {
+                        console.log(`Trying strategy ${i + 1} for genre ${genreId}, page ${page}`);
+                        const result = await fetchWithRetry(strategies[i]);
+                        if (result.data && result.data.length > 0) {
+                            console.log(`Strategy ${i + 1} succeeded: ${result.data.length} anime found`);
+                            return result;
+                        }
+                    } catch (error) {
+                        console.warn(`Strategy ${i + 1} failed:`, error.message);
+                        if (i === strategies.length - 1) {
+                            throw new Error(`All API strategies failed for genre ${genreId}`);
+                        }
+                    }
+                }
+            };
+
+            // Journey Algorithm
+            const calculateSimilarity = (anime1, anime2) => {
+                let score = 0;
+                
+                // Genre similarity
+                const genres1 = anime1.genres?.map(g => g.mal_id) || [];
+                const genres2 = anime2.genres?.map(g => g.mal_id) || [];
+                const genreOverlap = genres1.filter(id => genres2.includes(id)).length;
+                score += genreOverlap * 3;
+
+                // Studio similarity
+                const studio1 = anime1.studios?.[0]?.name;
+                const studio2 = anime2.studios?.[0]?.name;
+                if (studio1 && studio2 && studio1 === studio2) score += 2;
+
+                // Year proximity
+                const year1 = anime1.aired?.from ? new Date(anime1.aired.from).getFullYear() : 0;
+                const year2 = anime2.aired?.from ? new Date(anime2.aired.from).getFullYear() : 0;
+                if (year1 && year2) {
+                    const yearDiff = Math.abs(year1 - year2);
+                    if (yearDiff <= 2) score += 2;
+                    else if (yearDiff <= 5) score += 1;
+                }
+
+                // Popularity proximity
+                const pop1 = anime1.popularity || 999999;
+                const pop2 = anime2.popularity || 999999;
+                const popDiff = Math.abs(pop1 - pop2);
+                if (popDiff < 500) score += 1;
+
+                return score;
+            };
+
+            const buildJourney = (animeList) => {
+                if (!animeList || animeList.length === 0) return [];
+
+                // Start with the most popular/highest rated
+                const sortedAnime = [...animeList].sort((a, b) => {
+                    const scoreA = (a.score || 0) + (10000 - (a.popularity || 10000)) / 1000;
+                    const scoreB = (b.score || 0) + (10000 - (b.popularity || 10000)) / 1000;
+                    return scoreB - scoreA;
+                });
+
+                const journey = [sortedAnime[0]];
+                const used = new Set([sortedAnime[0].mal_id]);
+
+                for (let i = 1; i < CONFIG.MIN_JOURNEY_LENGTH && i < sortedAnime.length; i++) {
+                    const current = journey[journey.length - 1];
+                    const candidates = sortedAnime
+                        .filter(anime => !used.has(anime.mal_id))
+                        .map(anime => ({
+                            anime,
+                            similarity: calculateSimilarity(current, anime)
+                        }))
+                        .sort((a, b) => b.similarity - a.similarity);
+
+                    if (candidates.length > 0) {
+                        const next = candidates[0].anime;
+                        journey.push(next);
+                        used.add(next.mal_id);
+                    }
+                }
+
+                return journey;
+            };
+
+            // UI Functions
+            const updateGenreSelect = () => {
+                elements.genreSelect.innerHTML = '<option value="">აირჩიე ჟანრი...</option>';
+                
+                filteredGenres.forEach(genre => {
+                    const option = document.createElement('option');
+                    option.value = genre.mal_id;
+                    option.textContent = genre.name;
+                    elements.genreSelect.appendChild(option);
+                });
+
+                // Check URL parameters
+                const urlParams = new URLSearchParams(window.location.search);
+                const genreParam = urlParams.get('genre');
+                if (genreParam) {
+                    const genre = genres.find(g => 
+                        g.mal_id.toString() === genreParam || 
+                        g.name.toLowerCase() === genreParam.toLowerCase()
+                    );
+                    if (genre) {
+                        elements.genreSelect.value = genre.mal_id;
+                        elements.generateBtn.disabled = false;
+                    }
+                }
+            };
+
+            const getSelectedGenre = () => {
+                return elements.genreSelect.value;
+            };
+
+            const filterGenres = debounce((searchTerm) => {
+                if (!searchTerm) {
+                    filteredGenres = [...genres];
+                } else {
+                    filteredGenres = genres.filter(genre =>
+                        genre.name.toLowerCase().includes(searchTerm.toLowerCase())
+                    );
+                }
+                updateGenreSelect();
+            }, CONFIG.DEBOUNCE_DELAY);
+
+            const truncateText = (text, maxLength) => {
+                if (!text) return '';
+                return text.length > maxLength ? text.substring(0, maxLength) + '...' : text;
+            };
+
+            const renderJourney = (journey) => {
+                elements.journeyPath.innerHTML = '';
+
+                journey.forEach((anime, index) => {
+                    const stepLabels = ['Start', 'Next 1', 'Next 2', 'Next 3', 'Next 4'];
+                    const stepElement = document.createElement('div');
+                    stepElement.className = 'journey-step';
+                    stepElement.setAttribute('role', 'listitem');
+
+                    const year = anime.aired?.from ? new Date(anime.aired.from).getFullYear() : 'N/A';
+                    const type = anime.type || 'Unknown';
+                    const synopsis = truncateText(anime.synopsis, 200);
+                    const rating = anime.score ? `⭐ ${anime.score}/10` : '';
+                    const poster = anime.images?.jpg?.image_url || anime.images?.jpg?.small_image_url || '';
+
+                    stepElement.innerHTML = `
+                        <div class="step-label">${stepLabels[index] || `Next ${index}`}</div>
+                        <div class="anime-card">
+                            <img 
+                                src="${poster}" 
+                                alt="${anime.title} poster"
+                                class="anime-poster"
+                                loading="lazy"
+                                decoding="async"
+                                onerror="this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTIwIiBoZWlnaHQ9IjE3MCIgdmlld0JveD0iMCAwIDEyMCAxNzAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIxMjAiIGhlaWdodD0iMTcwIiBmaWxsPSIjMzMzIi8+Cjx0ZXh0IHg9IjYwIiB5PSI4NSIgZmlsbD0iIzk5OSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZHk9Ii4zZW0iPk5vIEltYWdlPC90ZXh0Pgo8L3N2Zz4K'"
+                            >
+                            <div class="anime-info">
+                                <h3 class="anime-title">${anime.title}</h3>
+                                <div class="anime-meta">
+                                    <span>${year}</span>
+                                    <span>${type}</span>
+                                    ${rating ? `<span class="anime-rating">${rating}</span>` : ''}
+                                </div>
+                                ${synopsis ? `<p class="anime-synopsis">${synopsis}</p>` : ''}
+                                <a href="${anime.url}" target="_blank" rel="noopener noreferrer" class="mal-link">
+                                    დახედე MyAnimeList-ზე ↗
+                                </a>
+                            </div>
+                        </div>
+                    `;
+
+                    elements.journeyPath.appendChild(stepElement);
+                });
+            };
+
+            const generateJourney = async () => {
+                const genreId = getSelectedGenre();
+                if (!genreId) return;
+
+                setLoading(true);
+                hideError();
+
+                try {
+                    console.log(`Generating journey for genre ID: ${genreId}`);
+                    const cacheKey = getCacheKey(genreId);
+                    let animeList = getCachedData(cacheKey);
+
+                    if (!animeList) {
+                        console.log('Cache miss, fetching from API...');
+                        try {
+                            // Fetch multiple pages for better variety
+                            const pages = await Promise.all([
+                                fetchAnimeByGenre(genreId, 1),
+                                fetchAnimeByGenre(genreId, 2)
+                            ]);
+
+                            animeList = pages.flatMap(page => page.data || []);
+                            console.log(`Fetched ${animeList.length} total anime from API`);
+                            
+                            if (animeList.length > 0) {
+                                setCachedData(cacheKey, animeList);
+                            }
+                        } catch (apiError) {
+                            console.error('API fetch failed:', apiError);
+                            
+                            // Create mock data for demo purposes if API fails
+                            const genreName = genres.find(g => g.mal_id.toString() === genreId)?.name || 'Selected Genre';
+                            animeList = [
+                                {
+                                    mal_id: 1,
+                                    title: `Popular ${genreName} Anime #1`,
+                                    synopsis: `This is a highly rated ${genreName.toLowerCase()} anime that showcases the best of the genre with excellent storytelling and character development.`,
+                                    score: 8.5,
+                                    type: 'TV',
+                                    aired: { from: '2020-01-01' },
+                                    url: 'https://myanimelist.net',
+                                    images: { jpg: { image_url: '', small_image_url: '' }},
+                                    genres: [{ mal_id: parseInt(genreId), name: genreName }],
+                                    studios: [{ name: 'Studio A' }],
+                                    popularity: 100
+                                },
+                                {
+                                    mal_id: 2,
+                                    title: `Classic ${genreName} Series`,
+                                    synopsis: `A timeless ${genreName.toLowerCase()} series that has influenced many other anime in the genre.`,
+                                    score: 8.2,
+                                    type: 'TV',
+                                    aired: { from: '2018-01-01' },
+                                    url: 'https://myanimelist.net',
+                                    images: { jpg: { image_url: '', small_image_url: '' }},
+                                    genres: [{ mal_id: parseInt(genreId), name: genreName }],
+                                    studios: [{ name: 'Studio B' }],
+                                    popularity: 150
+                                },
+                                {
+                                    mal_id: 3,
+                                    title: `Modern ${genreName} Masterpiece`,
+                                    synopsis: `A contemporary take on ${genreName.toLowerCase()} that brings fresh perspectives to classic themes.`,
+                                    score: 8.7,
+                                    type: 'TV',
+                                    aired: { from: '2021-01-01' },
+                                    url: 'https://myanimelist.net',
+                                    images: { jpg: { image_url: '', small_image_url: '' }},
+                                    genres: [{ mal_id: parseInt(genreId), name: genreName }],
+                                    studios: [{ name: 'Studio A' }],
+                                    popularity: 80
+                                },
+                                {
+                                    mal_id: 4,
+                                    title: `${genreName} Adventure`,
+                                    synopsis: `An exciting ${genreName.toLowerCase()} adventure that takes viewers on an unforgettable journey.`,
+                                    score: 8.0,
+                                    type: 'Movie',
+                                    aired: { from: '2019-01-01' },
+                                    url: 'https://myanimelist.net',
+                                    images: { jpg: { image_url: '', small_image_url: '' }},
+                                    genres: [{ mal_id: parseInt(genreId), name: genreName }],
+                                    studios: [{ name: 'Studio C' }],
+                                    popularity: 200
+                                },
+                                {
+                                    mal_id: 5,
+                                    title: `Hidden ${genreName} Gem`,
+                                    synopsis: `An underrated ${genreName.toLowerCase()} series that deserves more recognition for its unique approach.`,
+                                    score: 8.3,
+                                    type: 'OVA',
+                                    aired: { from: '2017-01-01' },
+                                    url: 'https://myanimelist.net',
+                                    images: { jpg: { image_url: '', small_image_url: '' }},
+                                    genres: [{ mal_id: parseInt(genreId), name: genreName }],
+                                    studios: [{ name: 'Studio B' }],
+                                    popularity: 300
+                                }
+                            ];
+                            showToast('API-დან მონაცემების ჩატვირთვა ვერ მოხერხდა, ვაჩვენებთ demo მაგალითებს', true);
+                        }
+                    } else {
+                        console.log(`Using cached data: ${animeList.length} anime`);
+                    }
+
+                    if (animeList.length === 0) {
+                        elements.emptyState.style.display = 'block';
+                        elements.journeyResults.style.display = 'none';
+                        showToast('ამ ჟანრისთვის ანიმე არ მოიძებნა', true);
+                        return;
+                    }
+
+                    currentJourney = buildJourney(animeList);
+                    console.log(`Built journey with ${currentJourney.length} steps`);
+                    
+                    if (currentJourney.length === 0) {
+                        elements.emptyState.style.display = 'block';
+                        elements.journeyResults.style.display = 'none';
+                        showToast('მარშრუტის შექმნა ვერ მოხერხდა', true);
+                        return;
+                    }
+
+                    renderJourney(currentJourney);
+                    elements.emptyState.style.display = 'none';
+                    elements.journeyResults.style.display = 'block';
+                    showToast(`მარშრუტი შეიქმნა ${currentJourney.length} რეკომენდაციით!`);
+
+                } catch (error) {
+                    console.error('Failed to generate journey:', error);
+                    showError('მარშრუტის შექმნა ვერ მოხერხდა. გთხოვთ სცადოთ მოგვიანებით.');
+                } finally {
+                    setLoading(false);
+                }
+            };
+
+            const shareJourney = async () => {
+                const genreId = getSelectedGenre();
+                if (!genreId) {
+                    showToast('ჯერ აირჩიე ჟანრი', true);
+                    return;
+                }
+
+                const genre = genres.find(g => g.mal_id.toString() === genreId);
+                const genreName = genre ? genre.name : genreId;
+                const shareUrl = `${window.location.origin}${window.location.pathname}?genre=${genreId}`;
+
+                try {
+                    await navigator.clipboard.writeText(shareUrl);
+                    showToast(`ბმული დაკოპირდა: ${genreName} ჟანრისთვის`);
+                } catch (error) {
+                    console.error('Failed to copy to clipboard:', error);
+                    showToast('ბმულის კოპირება ვერ მოხერხდა', true);
+                }
+            };
+
+            const refreshJourney = () => {
+                const genreId = getSelectedGenre();
+                if (genreId) {
+                    // Clear cache for current genre
+                    const cacheKey = getCacheKey(genreId);
+                    localStorage.removeItem(cacheKey);
+                    generateJourney();
+                } else {
+                    showToast('ჯერ აირჩიე ჟანრი', true);
+                }
+            };
+
+            // Event Listeners
+            const initEventListeners = () => {
+                // Genre search with debounce
+                elements.genreSearch.addEventListener('input', (e) => {
+                    const searchTerm = e.target.value.trim();
+                    filterGenres(searchTerm);
+                });
+
+                // Genre select change
+                elements.genreSelect.addEventListener('change', (e) => {
+                    const hasSelection = Boolean(e.target.value);
+                    elements.generateBtn.disabled = !hasSelection || isLoading;
+                    
+                    if (hasSelection) {
+                        // Clear search input when selecting from dropdown
+                        elements.genreSearch.value = '';
+                        filteredGenres = [...genres];
+                    }
+                });
+
+                // Generate journey button
+                elements.generateBtn.addEventListener('click', generateJourney);
+
+                // Refresh button
+                elements.refreshBtn.addEventListener('click', refreshJourney);
+
+                // Share button
+                elements.shareBtn.addEventListener('click', shareJourney);
+
+                // Keyboard navigation for dropdown
+                elements.genreSelect.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' && e.target.value) {
+                        generateJourney();
+                    }
+                });
+
+                // Search input keyboard navigation
+                elements.genreSearch.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' && filteredGenres.length === 1) {
+                        elements.genreSelect.value = filteredGenres[0].mal_id;
+                        elements.generateBtn.disabled = false;
+                        generateJourney();
+                    }
+                });
+
+                // Clear error on interaction
+                elements.genreSelect.addEventListener('focus', hideError);
+                elements.genreSearch.addEventListener('focus', hideError);
+            };
+
+            // Initialization
+            const init = async () => {
+                try {
+                    await loadGenres();
+                    initEventListeners();
+                    
+                    // Auto-generate if genre is in URL
+                    const urlParams = new URLSearchParams(window.location.search);
+                    const genreParam = urlParams.get('genre');
+                    if (genreParam && elements.genreSelect.value) {
+                        setTimeout(() => generateJourney(), 500);
+                    }
+                } catch (error) {
+                    console.error('Initialization failed:', error);
+                    showError('აპლიკაციის ჩატვირთვა ვერ მოხერხდა');
+                }
+            };
+
+            // Start the application
+            document.addEventListener('DOMContentLoaded', init);
+
+            // Handle browser back/forward
+            window.addEventListener('popstate', () => {
+                const urlParams = new URLSearchParams(window.location.search);
+                const genreParam = urlParams.get('genre');
+                
+                if (genreParam && genres.length > 0) {
+                    const genre = genres.find(g => 
+                        g.mal_id.toString() === genreParam || 
+                        g.name.toLowerCase() === genreParam.toLowerCase()
+                    );
+                    if (genre) {
+                        elements.genreSelect.value = genre.mal_id;
+                        elements.generateBtn.disabled = false;
+                        generateJourney();
+                    }
+                }
+            });
+
+        })();
+    </script>
+</body>
+</html>
